@@ -177,7 +177,7 @@ change_model () {
 	print_info "$YOUR_MODEL_IS $MODEL"
 
 	if [[ ${arr_models[$MODEL]} -lt $MAX_TOKENS ]]; then
-		MAX_TOKENS=${arr_models[$key]}
+		MAX_TOKENS=${arr_models[$MODEL]}
 		print_info "$YOUR_MAXIMUM_TOKENS $MAX_TOKENS"	
 
 	fi
@@ -304,6 +304,7 @@ show_models () {
 
 	print_model "$MODEL_HEADER" "$MAX_TOKENS_HEADER"
 	
+	local key
 	for key in "${!arr_models[@]}"; do
 		print_model "$key" "${arr_models[$key]}"
 	done
