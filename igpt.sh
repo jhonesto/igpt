@@ -183,7 +183,10 @@ set_api_key () {
 	local OLD_API_KEY=${API_KEY:-$EMPTY}
 	
 	print_input "$ENTER_YOUR_API_KEY" 
-	read -rs API_KEY
+	if ! read -rs API_KEY; then
+		echo ""
+		exit_app $EXIT_SUCESS
+	fi
 	echo ""
 	
 	if is_not_empty_or_null "$API_KEY"; then
@@ -218,7 +221,7 @@ change_temperature () {
 
 	print_input "$INSERT_TEMPERATURE"
 	
-	read NEW_TEMP
+	read -r NEW_TEMP || exit_app $EXIT_SUCESS
 
 	if [[ $NEW_TEMP =~ ^([0-2]|[0-1]\.[0-9])$ ]]; then
 		TEMPERATURE=$( printf "%.1f" $NEW_TEMP)
@@ -239,7 +242,7 @@ insert_max_tokens () {
 
     print_input "$INSERT_MAX_TOKENS "
 
-	read NEW_MAX_TOKENS
+	read -r NEW_MAX_TOKENS || exit_app $EXIT_SUCESS
 
 	if is_valid_number $NEW_MAX_TOKENS; then
 		if [[ $(echo "$NEW_MAX_TOKENS" | sed s/^0*// ) -gt $ZERO ]]; then
@@ -404,6 +407,8 @@ set_ps3 () {
 
 # STARTING THE APPLICATION
 
+trap 'echo ""; exit_app $EXIT_SUCESS' INT TERM
+
 set_ps3 "$PS3_MAIN_MENU"
 
 show_figlet
@@ -416,7 +421,7 @@ while true
 do
 	print_input "$INSERT_YOUR_PROMPT\n\n"
 	
-	read -re message
+	read -re message || exit_app $EXIT_SUCESS
 	
 	if [ "$message" == "$COMMAND_EXIT" ]; then
 		

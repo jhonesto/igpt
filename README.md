@@ -24,7 +24,7 @@ Pull and run interactively (Docker automatically selects the right architecture)
 
 ```bash
 docker pull jhonesto/igpt:latest
-docker run -it --rm jhonesto/igpt igpt
+docker run -it --rm jhonesto/igpt
 ```
 
 Or pass your API key via environment variable (`API_KEY` or `OPENAI_API_KEY`):
@@ -32,7 +32,7 @@ Or pass your API key via environment variable (`API_KEY` or `OPENAI_API_KEY`):
 ```bash
 docker run -it --rm \
   -e API_KEY="YOUR-API-KEY-HERE" \
-  jhonesto/igpt igpt
+  jhonesto/igpt
 ```
 
 You can also customize the model, temperature, and max tokens at startup:
@@ -43,7 +43,7 @@ docker run -it --rm \
   -e MODEL="gpt-3.5-turbo-instruct" \
   -e TEMPERATURE="0.9" \
   -e MAX_TOKENS="1000" \
-  jhonesto/igpt igpt
+  jhonesto/igpt
 ```
 
 ## Running Locally (Bash)

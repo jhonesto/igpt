@@ -17,8 +17,8 @@ RUN apk -U upgrade && apk add --no-cache bash curl python3 && rm -rf /var/cache/
 
 RUN adduser -D myuser  
 
-COPY --chown=myuser igpt.sh /bin/igpt 
+COPY --chown=myuser --chmod=755 igpt.sh /bin/igpt
 
 USER myuser
 
-CMD ["/bin/bash"]
+CMD ["/bin/igpt"]
