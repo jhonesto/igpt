@@ -1,0 +1,27 @@
+name: Docker Hub Description
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "README.md"
+      - ".github/workflows/dockerhub-description.yml"
+  workflow_dispatch:
+
+jobs:
+  update-description:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update Docker Hub Description
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: jhonesto
+          password: ${{ secrets.DOCKERHUB }}
+          repository: jhonesto/igpt
+          short-description: ${{ github.event.repository.description || 'Interactive GPT CLI in Bash for OpenAI text completions models' }}
+          readme-filepath: ./README.md
+          enable-url-completion: true
