@@ -39,13 +39,13 @@ open your terminal or terminal emulator and run
 
 `bash igpt.sh`
 
-If your TOKEN (**OpenAI API Key**) is empty you must informing before using. 
+If your API_KEY (or OPENAI_API_KEY) is empty, you must inform it before using. 
 
 ![figura 002](https://raw.githubusercontent.com/jhonesto/files/main/images/iGPT/gpt002.png)
 
-or run the program passing the TOKEN value
+or run the program passing the API_KEY value (or having OPENAI_API_KEY exported in your environment)
 
-`TOKEN=YOUR-TOKEN-HERE bash igpt.sh`
+`API_KEY=YOUR-API-KEY-HERE bash igpt.sh`
 
 ![figura 003](https://raw.githubusercontent.com/jhonesto/files/main/images/iGPT/gpt003.png)
 
@@ -57,7 +57,7 @@ Now you can make prompts to OpenAI. Enjoy it!
 
 | FIELD | DESCRIPTION |
 | --- | --- |
-| TOKEN | (OpenAI API Key) Default is empty,  please provide a token before starting to prompt. |
+| API_KEY | OpenAI API Key (falls back to OPENAI_API_KEY if unset). Default is empty; please provide an API key before starting to prompt. |
 | MODEL | gpt-3.5-turbo-instruct |
 | TEMPERATURE | 1.0 |
 | MAX_TOKENS | 1000 |
@@ -66,7 +66,7 @@ You can also start this program changing the default values:
 
 ```shell
 
-TOKEN=TOKEN-HERE MODEL=YOUR-MODEL TEMPERATURE=0.9 MAX_TOKENS=1000  bash igpt.sh
+API_KEY=YOUR-API-KEY-HERE MODEL=YOUR-MODEL TEMPERATURE=0.9 MAX_TOKENS=1000  bash igpt.sh
 
 ```
 
@@ -80,7 +80,7 @@ Just type `?` to interact with the menu and you'll see these following options:
 | OPTION | DESCRIPTION |
 | --- | --- |
 | 1) Interact to ChatGPT |  Return to  prompt |
-| 2) Insert Tokens | To change or insert a new Token |
+| 2) Set API Key | To set or change your API key |
 | 3) Change Model | To change text completion models |
 | 4) Change Temperature | To change the temperature of your response, from 0 to 2. |
 | 5) Change Max Tokens | To change the max. tokens, according to the model. |

@@ -1,9 +1,9 @@
 FROM alpine:latest
 
-MAINTAINER João Honesto www.joaohonesto.com.br
+LABEL maintainer="João Honesto <www.joaohonesto.com.br>"
 
 ENV \
-	TOKEN="" \
+	API_KEY="" \
 	MODEL="gpt-3.5-turbo-instruct" \
 	MAX_TOKENS="1000" \
 	TEMPERATURE="1.0" \

@@ -6,7 +6,7 @@
 #
 
 # DEFAULT VALUES
-TOKEN=${TOKEN:-""}
+API_KEY=${API_KEY:-${OPENAI_API_KEY:-""}}
 MODEL=${MODEL:-"gpt-3.5-turbo-instruct"}
 MAX_TOKENS=${MAX_TOKENS:-"1000"}
 TEMPERATURE=${TEMPERATURE:-"1.0"}
@@ -25,7 +25,7 @@ FORECOLOR=${FORECOLOR:-$COLOR_OFF}
 
 #MESSAGES
 OPT_INTERACT="Interact to ChatGPT"
-OPT_INSERT_TOKEN="Insert Token"
+OPT_SET_API_KEY="Set API Key"
 OPT_CHANGE_MODEL="Change Model"
 OPT_CHANGE_TEMPERATURE="Change Temperature"
 OPT_CHANGE_MAX_TOKENS="Change Max Tokens"
@@ -33,8 +33,8 @@ OPT_QUIT="Quit"
 
 MAIN_MENU_QUESTION="What would you like to do?"
 MODEL_MENU_QUESTION="Which model do you prefer to use?"
-ENTER_YOUR_API_TOKEN="Please enter your api token: "
-YOUR_API_TOKEN_IS="Your api token is "
+ENTER_YOUR_API_KEY="Please enter your API key: "
+YOUR_API_KEY_IS="Your API key is"
 
 YOUR_MODEL_IS="Your new model is"
 YOUR_CURRENT_MODEL_IS="Your current model is"
@@ -49,7 +49,7 @@ MAX_TOKENS_ZERO="Max token must be greater than zero!"
 MAXIMUM_TOKENS_FOR_THIS_MODEL="Max tokens for"
 MAXIMUM_TOKENS_FOR_THIS_MODEL_INVALID="Invalid number. Max tokens for"
 
-YOUR_TOKEN_IS_EMPTY_OR_NULL="Your Token is empty or null."
+YOUR_API_KEY_IS_EMPTY_OR_NULL="Your API key is empty or null."
 ROLLING_BACK="Rolling back"
 YOUR_MAX_TOKENS_IS_EMPTY_OR_NULL="Your Max Tokens is empty or null."
 YOUR_TEMPERATURE_IS_EMPTY_OR_NULL="Your Temperature is empty or null."
@@ -78,7 +78,7 @@ declare -i ZERO=0
 EMPTY=""
 
 OPT1=$OPT_INTERACT
-OPT2=$OPT_INSERT_TOKEN
+OPT2=$OPT_SET_API_KEY
 OPT3=$OPT_CHANGE_MODEL
 OPT4=$OPT_CHANGE_TEMPERATURE
 OPT5=$OPT_CHANGE_MAX_TOKENS
@@ -153,19 +153,45 @@ exit_app () {
 	exit $1
 }
 
-insert_token () {
+mask_api_key () {
+	local key="$1"
+	local len=${#key}
+	local visible=$(( len / 4 ))
+	local max_visible=6
+	local max_mask=12
 
-	local OLD_TOKEN=${TOKEN:-$EMPTY}
+	if (( visible > max_visible )); then
+		visible=$max_visible
+	fi
+
+	local mask_len=$(( len - visible ))
+	if (( mask_len > max_mask )); then
+		mask_len=$max_mask
+	fi
+
+	local mask=""
+	local i
+	for (( i = 0; i < mask_len; i++ )); do
+		mask+="*"
+	done
+
+	printf "%s%s" "${key:0:visible}" "$mask"
+}
+
+set_api_key () {
+
+	local OLD_API_KEY=${API_KEY:-$EMPTY}
 	
-	print_input "$ENTER_YOUR_API_TOKEN" 
-	read  TOKEN
+	print_input "$ENTER_YOUR_API_KEY" 
+	read -rs API_KEY
+	echo ""
 	
-	if is_not_empty_or_null $TOKEN; then
-		print_info "$YOUR_API_TOKEN_IS $TOKEN"
-	elif is_empty_or_null $TOKEN && is_not_empty_or_null $OLD_TOKEN; then
-		print_info "$YOUR_TOKEN_IS_EMPTY_OR_NULL"
-		print_info "$ROLLING_BACK to $OLD_TOKEN"
-		TOKEN=$OLD_TOKEN
+	if is_not_empty_or_null "$API_KEY"; then
+		print_info "$YOUR_API_KEY_IS $(mask_api_key "$API_KEY")"
+	elif is_empty_or_null "$API_KEY" && is_not_empty_or_null "$OLD_API_KEY"; then
+		print_info "$YOUR_API_KEY_IS_EMPTY_OR_NULL"
+		print_info "$ROLLING_BACK to $(mask_api_key "$OLD_API_KEY")"
+		API_KEY=$OLD_API_KEY
 	fi
 	
 }
@@ -232,10 +258,10 @@ insert_max_tokens () {
 	
 }
 
-check_api_token () {
-	while is_empty_or_null $TOKEN ; do
-		print_info "$YOUR_TOKEN_IS_EMPTY_OR_NULL"
-		insert_token
+check_api_key () {
+	while is_empty_or_null "$API_KEY" ; do
+		print_info "$YOUR_API_KEY_IS_EMPTY_OR_NULL"
+		set_api_key
     done	
 }
 
@@ -254,7 +280,7 @@ check_temperature () {
 }
 
 check_parameters () {
-	check_api_token
+	check_api_key
 	check_max_tokens
 	check_temperature
 }
@@ -337,7 +363,7 @@ do
 	    	break
 	    	;;
 	    "$OPT2")
-	    	insert_token
+	    	set_api_key
 	    	;;
 	    "$OPT3")
 	    	model_maintenance
@@ -407,7 +433,7 @@ do
 		prompt=$(echo "$message" | sed 's/\"/\\u0022/g; s/\\/\\\\/g')
 		
 		OUTPUT=$(curl -sw "%{http_code}" https://api.openai.com/v1/completions \
-			-H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+			-H "Content-Type: application/json" -H "Authorization: Bearer $API_KEY" \
 			-d "{\"model\": \"$MODEL\", \"prompt\": \"${prompt}\", \"temperature\": $TEMPERATURE, \"max_tokens\": $MAX_TOKENS}" \
 		)
 		
