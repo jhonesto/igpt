@@ -9,7 +9,7 @@ Welcome to iGPT, one way to call OpenAI's GPT models from Bash! This script allo
 
 **curl**: A tool to transfer data from or to a server
 
-**python**: To convert the json reponses
+**python3**: To convert the json responses
 
 ## Installation
 
